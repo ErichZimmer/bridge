@@ -14,13 +14,13 @@
 
 ## Why TWiN's Bridge?
 
-Instead of spinning up separate throwaway browsers or re-signing into every account, **TWiN's Bridge** gives your local AI assistants, MCP servers, and desktop tools a simple, smooth connection directly into the real, signed-in browser profiles you already use across the entire web — with full transparency and complete local control:
+Instead of spinning up separate throwaway browsers or re-signing into every account, **TWiN's Bridge** gives your local AI assistants, MCP servers, and desktop tools a simple, smooth connection directly into the real, signed-in browser profiles you already use across the entire web, with full transparency and complete local control:
 
-1. **Universal Web Access + Hard Domain Blocklist**: Works across any website, web app, portal, dashboard, or local server (`*://*/*`) by default for every current and future local TWiN, Roshi, or compatible MCP tool — while letting you block any domain or wildcard (`example.com`, `*.private.local`) with one click from the popup or Control Center to completely prevent cookie reads, tab access, scripting, and automation on blocked sites.
+1. **Universal Web Access + Hard Domain Blocklist**: Works across any website, web app, portal, dashboard, or local server (`*://*/*`) by default for every current and future local TWiN, Roshi, or compatible MCP tool, while letting you block any domain or wildcard (`example.com`, `*.private.local`) with one click from the popup or Control Center to completely prevent cookie reads, tab access, scripting, and automation on blocked sites.
 2. **Simple, Smooth Connection Across Reboots**: Pairs once through OS-native **Native Messaging** (`com.twin.roshi_bridge`) + authenticated loopback RPC with [Roshi Server Manager](https://github.com/RIAEvangelist/roshi-server-manager-mcp) (`https://roshi.servers.local/`).
-3. **Multi-Profile, Multi-Account & Closed-Browser Wake**: Run personal, work, client, or project browser profiles side-by-side — coordinates with `browser_profiles.py` to launch your exact `--profile-directory` on demand and connect cleanly in milliseconds.
-4. **Silent Background Sync + Full Live Control**: Refreshes authenticated sessions silently via `chrome.cookies` when no visible window is needed, runs lightweight pre-bundled `chrome.scripting` page actions with zero browser clutter, and seamlessly attaches `chrome.debugger` only when live interaction (file uploads, trusted input, deep inspection) is required — cleanly detaching the moment a task finishes.
-5. **Clear Visual Transparency & Instant Pause**: Whenever an assistant works in a live tab, TWiN's Bridge displays a calm **"Under Agent Control"** indicator (luminous perimeter frame, top-right status pill, badged favicon, theme tint, and title tag) and restores your tab cleanly on release — plus global one-click Pause/Resume and a live local audit log.
+3. **Multi-Profile, Multi-Account & Closed-Browser Wake**: Run personal, work, client, or project browser profiles side by side. Coordinates with `browser_profiles.py` to launch your exact `--profile-directory` on demand and connect cleanly in milliseconds.
+4. **Silent Background Sync + Full Live Control**: Refreshes authenticated sessions silently via `chrome.cookies` when no visible window is needed, runs lightweight pre-bundled `chrome.scripting` page actions with zero browser clutter, and seamlessly attaches `chrome.debugger` only when live interaction (file uploads, trusted input, deep inspection) is required, cleanly detaching the moment a task finishes.
+5. **Clear Visual Transparency & Instant Pause**: Whenever an assistant works in a live tab, TWiN's Bridge displays a calm **"Under Agent Control"** indicator (luminous perimeter frame, top-right status pill, badged favicon, theme tint, and title tag) and restores your tab cleanly on release, plus global one-click Pause/Resume and a live local audit log.
 
 ## Quick Setup
 
@@ -92,4 +92,4 @@ pytest tests -v
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

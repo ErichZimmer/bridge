@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "twin-bridge"
 version = "1.0.0"
-description = "TWiN's Bridge — Universal local Manifest V3 browser bridge & Native Messaging host for The Wizard Nexus (TWiN) and Roshi local AI tools."
+description = "TWiN's Bridge: Universal local Manifest V3 browser bridge & Native Messaging host for The Wizard Nexus (TWiN) and Roshi local AI tools."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

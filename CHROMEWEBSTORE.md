@@ -1,4 +1,4 @@
-# Chrome Web Store Listing — TWiN's Bridge
+# Chrome Web Store Listing: TWiN's Bridge
 
 > Last Updated: 2026-12-10
 
@@ -11,16 +11,16 @@ TWiN's Bridge
 Smoothly connect your signed-in browser profiles to local TWiN & Roshi AI tools with simple controls and clear tab indicators.
 
 **Detailed Description**
-TWiN's Bridge is the universal local browser bridge for The Wizard Nexus (TWiN) and Roshi ecosystem — giving your local AI assistants, MCP servers, and desktop tools a simple, smooth connection directly into the browser profiles you already use across the entire web.
+TWiN's Bridge is the universal local browser bridge for The Wizard Nexus (TWiN) and Roshi ecosystem, giving your local AI assistants, MCP servers, and desktop tools a simple, smooth connection directly into the browser profiles you already use across the entire web.
 
-Instead of spinning up separate throwaway browsers or re-signing into every account, TWiN's Bridge lets your local tools work seamlessly inside your real, signed-in browser profiles — with full transparency and complete local control.
+Instead of spinning up separate throwaway browsers or re-signing into every account, TWiN's Bridge lets your local tools work seamlessly inside your real, signed-in browser profiles with full transparency and complete local control.
 
 What TWiN's Bridge Unlocks
-• Universal Web Access: Works across any website, web app, portal, dashboard, or local server your local AI and MCP tools connect to — from communications, docs, and calendars to research portals, filings, archives, admin tools, and custom workflows.
-• Multi-Profile & Multi-Account Ready: Run multiple signed-in browser profiles (personal, work, client, or project accounts) side-by-side and route each tool to the exact profile you choose — even waking a closed profile cleanly on demand.
-• Silent Background Sync + Full Live Control: Refresh authenticated sessions silently in the background when no visible window is needed, run fast read-only page actions with zero clutter, or attach full live interaction (file uploads, trusted input, deep inspection) only when a task calls for it — cleanly detaching the moment it finishes.
+• Universal Web Access: Works across any website, web app, portal, dashboard, or local server your local AI and MCP tools connect to, from communications, docs, and calendars to research portals, filings, archives, admin tools, and custom workflows.
+• Multi-Profile & Multi-Account Ready: Run multiple signed-in browser profiles (personal, work, client, or project accounts) side by side and route each tool to the exact profile you choose, even waking a closed profile cleanly on demand.
+• Silent Background Sync + Full Live Control: Refresh authenticated sessions silently in the background when no visible window is needed, run fast read-only page actions with zero clutter, or attach full live interaction (file uploads, trusted input, deep inspection) only when a task calls for it, cleanly detaching the moment it finishes.
 • Built-In Domain Blocklist: Keep full flexibility across the web while blocking any site or wildcard pattern (such as *.example.com) in one click from the popup or Control Center to completely prevent cookie reads, tab access, scripting, and automation on blocked domains.
-• Clear Visual Transparency: Whenever an assistant works in a live tab, TWiN's Bridge displays a calm "Under Agent Control" indicator — luminous perimeter frame, top-right status pill, badged favicon, and title tag — and restores your tab cleanly when done.
+• Clear Visual Transparency: Whenever an assistant works in a live tab, TWiN's Bridge displays a calm "Under Agent Control" indicator (luminous perimeter frame, top-right status pill, badged favicon, and title tag) and restores your tab cleanly when done.
 • Instant Local Controls: Pause or resume all agent activity globally in one click, release any controlled tab immediately, switch profile bindings, and inspect a live local audit log anytime from the toolbar popup or Control Center.
 
 How It Works
@@ -29,7 +29,7 @@ How It Works
 3. Any local TWiN, Roshi, or compatible MCP tool on your machine can now connect smoothly through one unified bridge.
 
 100% Local-First Privacy
-Everything stays on your computer. TWiN's Bridge talks exclusively to your local OS Native Messaging host on this device — never to external developer servers, cloud relays, or third parties. Your cookies, pages, and sessions never leave your machine.
+Everything stays on your computer. TWiN's Bridge talks exclusively to your local OS Native Messaging host on this device, never to external developer servers, cloud relays, or third parties. Your cookies, pages, and sessions never leave your machine.
 
 Support & Links
 Homepage: https://bridge.thewizardnexus.com/
@@ -50,9 +50,9 @@ English (United States)
 | Asset | Dimensions | Status | Filename |
 |-------|-----------|--------|----------|
 | Store Icon | 128×128 PNG | ✅ Ready | `extension/icons/icon-128.png` |
-| Screenshot 1 — Sanctuary Popup & Active Controls | 1280×800 PNG | ✅ Generated by script | `store-assets/screenshot-1-popup.png` |
-| Screenshot 2 — Transparent Under Agent Control Tab Indicator | 1280×800 PNG | ✅ Generated by script | `store-assets/screenshot-2-indicator.png` |
-| Screenshot 3 — Profile Mapping, Domains & Diagnostics Settings | 1280×800 PNG | ✅ Generated by script | `store-assets/screenshot-3-options.png` |
+| Screenshot 1: Popup & Active Controls | 1280×800 PNG | ✅ Generated by script | `store-assets/screenshot-1-popup.png` |
+| Screenshot 2: Transparent Under Agent Control Tab Indicator | 1280×800 PNG | ✅ Generated by script | `store-assets/screenshot-2-indicator.png` |
+| Screenshot 3: Profile Mapping, Domain Blocklist & Controls | 1280×800 PNG | ✅ Generated by script | `store-assets/screenshot-3-options.png` |
 | Small Promo Tile | 440×280 PNG | ✅ Generated by script | `store-assets/promo-small-440x280.png` |
 | Marquee Promo Tile | 1400×560 PNG | ✅ Generated by script | `store-assets/promo-marquee-1400x560.png` |
 
@@ -69,7 +69,7 @@ English (United States)
 | `cookies` | permissions | Required to read fresh HttpOnly and site-scoped session cookies from user-signed-in portals not on the user's Domain Blocklist (such as Google Chat, Google Recorder, One Legal, Tyler Technologies, TrueFiling, or custom user portals) so local TWiN & Roshi desktop clients can refresh expired sessions silently without popping up visible browser windows. |
 | `tabs` | permissions | Required to locate an already-open tab for a requested service, open a new tab only when interactive pairing or signing in is needed, display active controlled tabs in the extension popup, activate or focus tabs during guided authentication, and close only temporary tabs opened by the bridge. |
 | `scripting` | permissions | Required to inject the lightweight "Under Agent Control" Shadow DOM indicator (`shared/indicator.js`) into active tabs and run pre-bundled read-only page actions (`shared/page-actions.js`) in the main world without triggering Chrome's intrusive debugger warning banner during normal reads. |
-| `debugger` | permissions | Required exclusively for explicit user-initiated live automation tasks that cannot be completed through standard DOM scripting alone — specifically programmatic file attachment (`DOM.setFileInputFiles`), trusted keyboard/mouse dispatch (`Input.dispatch*`), and dynamic web-app inspection — and automatically detached as soon as the task finishes or when the user clicks Pause. |
+| `debugger` | permissions | Required exclusively for explicit user-initiated live automation tasks that cannot be completed through standard DOM scripting alone, including programmatic file attachment (`DOM.setFileInputFiles`), trusted keyboard/mouse dispatch (`Input.dispatch*`), and dynamic web-app inspection. Automatically detached as soon as the task finishes or when the user clicks Pause. |
 | `storage` | permissions | Required to persist the user's local bridge preferences, pause state, selected browser profile identity, Domain Blocklist, and recent local activity log (`chrome.storage.local` / `chrome.storage.session`) safely across service-worker sleep cycles. |
 | `alarms` | permissions | Required to run lightweight MV3 keep-alive checks every minute that verify the native messaging connection and maintain live status state cleanly while Chrome suspends and wakes the background worker. |
 | `*://*/*` | host_permissions | Required so TWiN's Bridge acts as a universal local browser bridge for any current or future user-installed TWiN / Roshi desktop MCP tool across any website without requiring users to edit extension manifests. Users can block any website or wildcard domain pattern permanently via the built-in Domain Blocklist, and all requests remain 100% local on the user's machine. |

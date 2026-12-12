@@ -1,4 +1,4 @@
-# Privacy Policy — TWiN's Bridge
+# Privacy Policy: TWiN's Bridge
 
 **Effective Date:** December 7, 2026  
 **Publisher:** TWiN / Roshi Project  
@@ -17,7 +17,7 @@ Only when **installed on your machine** alongside your local TWiN / Roshi tools 
 1. **On-Demand Session Cookies (`cookies`)**  
    Site cookies explicitly requested by an authorized local TWiN/Roshi MCP process on non-blocked websites (`*://*/*` excluding every domain on your Domain Blocklist) so local desktop tools can authenticate without opening redundant sign-in windows. Blanket cookie dumps are disallowed and blocked domains are always stripped before returning.
 2. **Tab Metadata & Page Actions (`tabs`, `scripting`, `debugger`)**  
-   URL, title, and DOM state on open non-blocked tabs — solely to fulfill local user-triggered actions (such as syncing threads, checking e-filing status, uploading user-selected attachments, and displaying the visual **"Under Agent Control"** border and badge). Any domain added to your **Domain Blocklist** is completely off-limits to cookies, tab listing, navigation, scripting, and debugger attachment.
+   URL, title, and DOM state on open non-blocked tabs, solely to fulfill local user-triggered actions (such as syncing threads, checking e-filing status, uploading user-selected attachments, and displaying the visual **"Under Agent Control"** border and badge). Any domain added to your **Domain Blocklist** is completely off-limits to cookies, tab listing, navigation, scripting, and debugger attachment.
 3. **Local Extension Preferences (`storage`)**  
    Your global pause state, Domain Blocklist rules, selected browser profile directory label, and an ephemeral local activity log (last 40 local events, inspectable and clearable at any time in the popup or Settings page).
 
