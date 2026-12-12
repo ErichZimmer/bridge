@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "twin-bridge"
+version = "1.0.0"
+description = "TWiN's Bridge — Universal local Manifest V3 browser bridge & Native Messaging host for The Wizard Nexus (TWiN) and Roshi local AI tools."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [
+    { name = "RIAEvangelist (Roshi)" },
+]
+keywords = [
+    "twin",
+    "roshi",
+    "mcp",
+    "browser-extension",
+    "manifest-v3",
+    "native-messaging",
+    "chrome",
+    "edge",
+    "firefox",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pillow>=10.0.0",
+]
+
+[project.urls]
+Homepage = "https://bridge.thewizardnexus.com/"
+Repository = "https://github.com/TheWizardNexus/bridge"
+Issues = "https://github.com/TheWizardNexus/bridge/issues"
+
+[project.scripts]
+twin-bridge-host = "native_host.twin_bridge_host:main"
+twin-bridge-install = "native_host.install_native_host:main"
+
+[tool.setuptools.packages.find]
+include = ["native_host*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

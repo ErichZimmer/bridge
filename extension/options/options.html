@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>TWiN's Bridge — Settings &amp; Sanctuary Control</title>
+  <link rel="icon" type="image/png" href="../icons/icon-32.png">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <header class="page-header">
+    <div class="header-inner">
+      <div class="brand">
+        <img class="brand-logo" src="../assets/logo.png" alt="TWiN's Bridge emblem" width="46" height="46">
+        <div>
+          <h1>TWiN's Bridge Control Center</h1>
+          <p class="subtitle">Simple, smooth browser connectivity for your local TWiN &amp; Roshi ecosystem</p>
+        </div>
+      </div>
+      <div id="health-pill" class="health-pill" data-state="checking" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="health-text">Checking Bridge…</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <section class="card" aria-labelledby="identity-title">
+        <h2 id="identity-title">Browser &amp; Profile Identity</h2>
+        <p class="muted">
+          Identify which signed-in browser profile this extension instance represents so Roshi MCPs can wake the exact profile automatically when the browser is closed.
+        </p>
+        <div class="form-row">
+          <label for="opt-profile-select">Active Profile</label>
+          <select id="opt-profile-select">
+            <option value="">Auto-detect active profile</option>
+          </select>
+        </div>
+        <div class="meta-grid">
+          <div class="meta-box">
+            <span class="meta-label">Browser</span>
+            <strong id="opt-browser-name">—</strong>
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Extension ID</span>
+            <code id="opt-ext-id">—</code>
+          </div>
+        </div>
+        <div class="button-row">
+          <button id="opt-pair-btn" type="button" class="btn btn-primary">Pair with Server Manager</button>
+          <button id="opt-reconnect-btn" type="button" class="btn btn-secondary">Reconnect Native Host</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="permissions-title">
+        <div class="card-head">
+          <h2 id="permissions-title">Domain Blocklist &amp; Web Access</h2>
+          <span class="scope-badge">All Websites (*://*/*)</span>
+        </div>
+        <p class="muted">
+          TWiN's Bridge allows local TWiN &amp; Roshi MCPs across all websites by default so every current and future tool works seamlessly. Add any domain or wildcard below to block all cookie reads, tab access, scripting, and automation on that site and its subdomains.
+        </p>
+        <form id="blocklist-form" class="blocklist-form">
+          <label for="blocklist-input" class="visually-hidden">Domain or wildcard to block</label>
+          <input
+            id="blocklist-input"
+            type="text"
+            class="text-input"
+            placeholder="e.g. paypal.com, mybank.com, *.private.local"
+            autocomplete="off"
+            spellcheck="false"
+          >
+          <button id="blocklist-add-btn" type="submit" class="btn btn-primary">Block Domain</button>
+          <button id="blocklist-clear-btn" type="button" class="btn btn-ghost" hidden>Clear All</button>
+        </form>
+        <p id="perm-status" class="status-note" aria-live="polite"></p>
+        <h3 class="subhead">Blocked Domains</h3>
+        <ul id="blocklist-list" class="chip-list"></ul>
+        <p id="blocklist-empty" class="muted">No domains blocked. All standard websites are accessible to authorized local MCPs.</p>
+      </section>
+
+      <section class="card wide" aria-labelledby="tabs-title">
+        <div class="card-head">
+          <h2 id="tabs-title">Active Tabs &amp; Bridge Controls</h2>
+          <div class="button-row">
+            <button id="opt-pause-btn" type="button" class="btn btn-secondary">Pause Bridge</button>
+            <button id="opt-release-all-btn" type="button" class="btn btn-ghost" hidden>Release All Tabs</button>
+          </div>
+        </div>
+        <ul id="opt-tabs-list" class="log-list"></ul>
+        <p id="opt-tabs-empty" class="muted">No tabs currently under agent control.</p>
+      </section>
+
+      <section class="card wide" aria-labelledby="log-title">
+        <div class="card-head">
+          <h2 id="log-title">Bridge Audit Log</h2>
+          <button id="opt-clear-log-btn" type="button" class="btn btn-ghost">Clear History</button>
+        </div>
+        <ul id="opt-activity-list" class="log-list"></ul>
+        <p id="opt-log-empty" class="muted">No recorded bridge actions yet.</p>
+      </section>
+
+      <details class="faq-details wide">
+        <summary>About &amp; Security FAQ</summary>
+        <dl class="faq-list">
+          <dt>How does TWiN's Bridge talk to local MCPs?</dt>
+          <dd>Commands travel exclusively over OS Native Messaging (<code>com.twin.roshi_bridge</code>) and loopback HTTP to Roshi Server Manager, authenticated with a local per-install token. Nothing is sent off-device.</dd>
+          <dt>Can websites access TWiN's Bridge?</dt>
+          <dd>No. External web pages cannot message the extension, read cookies, or inspect bridge activity.</dd>
+          <dt>What does the Domain Blocklist block?</dt>
+          <dd>Any domain or wildcard pattern you add is completely off-limits to cookies, tab listing, navigation, scripting, and debugger calls — including all subdomains.</dd>
+        </dl>
+      </details>
+    </div>
+  </main>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>

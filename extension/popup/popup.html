@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>TWiN's Bridge</title>
+  <link rel="icon" type="image/png" href="../icons/icon-32.png">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-logo" src="../assets/logo.png" alt="TWiN's Bridge emblem" width="34" height="34">
+        <div class="brand-text">
+          <h1>TWiN's Bridge</h1>
+          <p class="subtitle">Peaceful local AI browser bridge</p>
+        </div>
+      </div>
+      <div id="status-pill" class="status-pill" data-state="connecting" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="status-text">Connecting…</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="card control-card" aria-labelledby="control-heading">
+        <div class="control-row">
+          <div class="control-copy">
+            <h2 id="control-heading">Agent Bridge Control</h2>
+            <p id="pause-hint" class="muted">Active tools can read requested session cookies and drive tabs clearly marked under agent control.</p>
+          </div>
+          <label class="switch-label" for="pause-toggle">
+            <span id="pause-label-text" class="visually-hidden">Pause all agent control</span>
+            <input id="pause-toggle" class="switch-input" type="checkbox" switch aria-describedby="pause-hint">
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </label>
+        </div>
+
+        <div class="profile-row">
+          <div class="field-group">
+            <label for="profile-select">Browser Profile Identity</label>
+            <select id="profile-select" name="profileDirectory">
+              <option value="">Auto-detect active profile</option>
+            </select>
+          </div>
+          <div class="browser-badge" id="browser-badge">Chromium</div>
+        </div>
+
+        <div class="blocklist-bar">
+          <div class="blocklist-bar-meta">
+            <span class="scope-pill" title="Universal web access with custom domain blocklist">All Sites (*://*/*)</span>
+            <span id="blocklist-count-text" class="muted">0 blocked</span>
+          </div>
+          <button id="toggle-site-block-btn" type="button" class="btn btn-ghost btn-sm" hidden>Block this site</button>
+        </div>
+      </section>
+
+      <section id="setup-card" class="card setup-card" hidden aria-labelledby="setup-heading">
+        <h2 id="setup-heading">Connect Local Native Host</h2>
+        <p id="setup-message" class="muted">
+          Pair this extension with Roshi Server Manager for zero-prompt native messaging.
+        </p>
+        <div class="ext-id-row">
+          <span class="ext-id-label">Extension ID:</span>
+          <code id="ext-id-code" class="ext-id-code"></code>
+          <button id="copy-id-btn" type="button" class="btn btn-ghost btn-sm">Copy</button>
+        </div>
+        <div class="action-row">
+          <button id="pair-btn" type="button" class="btn btn-primary">Pair with Server Manager</button>
+          <button id="reconnect-btn" type="button" class="btn btn-secondary">Retry Host</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="tabs-heading">
+        <div class="card-head">
+          <h2 id="tabs-heading">Tabs Under Agent Control</h2>
+          <button id="release-all-btn" type="button" class="btn btn-ghost btn-sm" hidden>Release All</button>
+        </div>
+        <ul id="controlled-tabs-list" class="tab-list"></ul>
+        <p id="no-tabs-empty" class="empty-note">
+          No tabs are currently under agent control. Cookie-only refreshes run silently without opening visible tabs.
+        </p>
+      </section>
+
+      <section class="card" aria-labelledby="mcps-heading">
+        <div class="card-head">
+          <h2 id="mcps-heading">TWiN &amp; Roshi MCPs</h2>
+          <span class="badge-chip" id="capability-chip">Cookies · Tabs · CDP</span>
+        </div>
+        <ul id="mcp-grid" class="mcp-grid"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="activity-heading">
+        <div class="card-head">
+          <h2 id="activity-heading">Recent Bridge Activity</h2>
+          <button id="clear-activity-btn" type="button" class="btn btn-ghost btn-sm">Clear</button>
+        </div>
+        <ul id="activity-list" class="activity-list"></ul>
+        <p id="no-activity-empty" class="empty-note">No recent activity yet.</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <button id="preview-indicator-btn" type="button" class="btn btn-ghost btn-sm">Preview Tab Indicator</button>
+      <div class="footer-links">
+        <button id="open-options-btn" type="button" class="btn btn-ghost btn-sm">Settings</button>
+        <a id="open-server-manager-link" class="btn btn-ghost btn-sm" href="https://roshi.servers.local/" target="_blank" rel="noopener noreferrer">Server Manager</a>
+      </div>
+    </footer>
+  </div>
+
+  <div id="live-announcer" class="visually-hidden" aria-live="polite"></div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06111e">
+  <title>Setup · TWiN's Bridge · The Wizard Nexus</title>
+  <meta property="og:url" content="https://bridge.thewizardnexus.com/setup.html">
+  <link rel="canonical" href="https://bridge.thewizardnexus.com/setup.html">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-mark" src="assets/logo.png" alt="TWiN's Bridge emblem" width="44" height="44">
+        <span class="brand-copy"><b>TWiN's Bridge</b><small>The Wizard Nexus · Local Browser Bridge</small></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html">Overview</a>
+        <a href="setup.html" aria-current="page">Setup</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="privacy.html">Privacy</a>
+        <a class="nav-cta" href="https://thewizardnexus.com/">The Wizard Nexus ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <section class="card">
+      <p class="eyebrow">SETUP GUIDE</p>
+      <h1>Connect in <span>two clean steps.</span></h1>
+      <p class="lead">Works across Windows, macOS, and Linux in Chrome, Edge, Brave, Vivaldi, Opera, Arc, Chromium, and Firefox — including multiple browser profiles side by side.</p>
+    </section>
+
+    <section class="signal-grid">
+      <article class="signal-cell">
+        <span class="signal-index">STEP 01</span>
+        <h3>Register Native Host</h3>
+        <p>Run the idempotent host installer once per user account (zero admin required). It writes Native Messaging manifests for Chromium and Firefox.</p>
+        <pre><code>python native_host/install_native_host.py --all-browsers</code></pre>
+      </article>
+      <article class="signal-cell">
+        <span class="signal-index">STEP 02</span>
+        <h3>Install Extension</h3>
+        <p>Install TWiN's Bridge from the Chrome Web Store, or load <code>bridge/extension/</code> via Developer Mode in each browser profile you want bridged.</p>
+      </article>
+      <article class="signal-cell">
+        <span class="signal-index">STEP 03</span>
+        <h3>Pair &amp; Customize</h3>
+        <p>Open the toolbar popup to verify the green Connected badge (click <strong>Pair with Server Manager</strong> once for unpacked dev builds) and add any sites to your Domain Blocklist in Settings.</p>
+      </article>
+    </section>
+
+    <section class="card">
+      <p class="eyebrow">ECOSYSTEM COVERAGE</p>
+      <h2>Wired TWiN &amp; Roshi MCPs (with Chrome CDP Backup)</h2>
+      <table>
+        <thead>
+          <tr><th>MCP</th><th>Bridge Mode</th><th>Backup Transport</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>roshi-google-messages-mcp</code></td><td>Live tab actions + CSP-safe scraper</td><td>Live Chrome CDP</td></tr>
+          <tr><td><code>roshi-google-chat-mcp</code></td><td>Silent cookie hydration + live tab fallback</td><td>Live Chrome CDP</td></tr>
+          <tr><td><code>roshi-recorder-mcp</code></td><td>Silent cookie hydration + live tab fallback</td><td>Live Chrome CDP</td></tr>
+          <tr><td><code>roshi-one-legal-mcp</code></td><td>Silent cookie hydration + live tab fallback</td><td>Playwright Profile</td></tr>
+          <tr><td><code>roshi-tyler-tech-mcp</code></td><td>Silent OWIN/JWT hydration + live portal probe</td><td>Live Chrome CDP</td></tr>
+          <tr><td><code>roshi-truefiling-mcp</code></td><td>Silent cookie hydration + live portal fallback</td><td>Live Chrome CDP</td></tr>
+          <tr><td><code>roshi-chase-mcp</code></td><td>Strictly read-only live tab &amp; statement fetch</td><td>Live Chrome CDP</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-brand">
+        <img src="assets/wizard-nexus-logo-96.png" alt="" width="24" height="24">
+        <span>THE WIZARD NEXUS (TWiN) · SETUP GUIDE</span>
+      </span>
+      <span class="footer-links">
+        <a href="https://thewizardnexus.com/">thewizardnexus.com</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="privacy.html">Privacy Policy</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>

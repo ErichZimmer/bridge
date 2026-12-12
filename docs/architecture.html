@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06111e">
+  <title>Architecture · TWiN's Bridge · The Wizard Nexus</title>
+  <meta property="og:url" content="https://bridge.thewizardnexus.com/architecture.html">
+  <link rel="canonical" href="https://bridge.thewizardnexus.com/architecture.html">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-mark" src="assets/logo.png" alt="TWiN's Bridge emblem" width="44" height="44">
+        <span class="brand-copy"><b>TWiN's Bridge</b><small>The Wizard Nexus · Local Browser Bridge</small></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html">Overview</a>
+        <a href="setup.html">Setup</a>
+        <a href="architecture.html" aria-current="page">Architecture</a>
+        <a href="privacy.html">Privacy</a>
+        <a class="nav-cta" href="https://thewizardnexus.com/">The Wizard Nexus ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <section class="card">
+      <p class="eyebrow">ARCHITECTURE</p>
+      <h1>Local-only, <span>layered control.</span></h1>
+      <p class="lead">Three authenticated local hops connect your desktop MCPs directly to any open or closed browser profile — with zero cloud relays and zero open WebSockets.</p>
+    </section>
+
+    <section class="signal-grid">
+      <article class="signal-cell">
+        <span class="signal-index">LAYER 01</span>
+        <h3>MV3 Service Worker</h3>
+        <p>Holds a persistent Native Messaging port (<code>com.twin.roshi_bridge</code>), enforces the user's Pause switch and Domain Blocklist before every call, and runs <code>cookies</code>, <code>tabs</code>, <code>scripting</code>, and on-demand <code>debugger</code> actions.</p>
+      </article>
+      <article class="signal-cell">
+        <span class="signal-index">LAYER 02</span>
+        <h3>OS Native Messaging Host</h3>
+        <p><code>twin_bridge_host.py</code> translates Chrome's 4-byte length-prefixed stdin/stdout pipe into an authenticated loopback SSE/HTTP relay toward Roshi Server Manager.</p>
+      </article>
+      <article class="signal-cell">
+        <span class="signal-index">LAYER 03</span>
+        <h3>Multi-Profile Server Hub</h3>
+        <p><code>https://roshi.servers.local/</code> validates owner-only Bearer tokens, tracks independent <code>session_id</code>s per browser profile, wakes closed <code>--profile-directory</code> windows on demand, and routes commands cleanly.</p>
+      </article>
+    </section>
+
+    <section class="card">
+      <p class="eyebrow">ZERO-BANNER READS &amp; GRACEFUL BACKUP</p>
+      <h2>Built for Quiet, Reliable Operation</h2>
+      <p>
+        Standard reads and DOM queries execute through pre-bundled main-world helpers (<code>chrome.scripting</code>) with zero Chrome debugging banner.
+        Only file uploads (<code>DOM.setFileInputFiles</code>) or trusted input events briefly attach <code>chrome.debugger</code>, releasing cleanly on finish.
+        If TWiN's Bridge is not installed, paused, or blocked on a domain, every wired MCP falls back gracefully to Live Chrome CDP / Playwright.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-brand">
+        <img src="assets/wizard-nexus-logo-96.png" alt="" width="24" height="24">
+        <span>THE WIZARD NEXUS (TWiN) · ARCHITECTURE</span>
+      </span>
+      <span class="footer-links">
+        <a href="https://thewizardnexus.com/">thewizardnexus.com</a>
+        <a href="setup.html">Setup Guide</a>
+        <a href="privacy.html">Privacy Policy</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>

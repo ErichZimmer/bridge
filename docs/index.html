@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06111e">
+  <title>TWiN's Bridge · The Wizard Nexus</title>
+  <meta name="description" content="TWiN's Bridge connects local Wizard Nexus and Roshi desktop tools directly into your signed-in Chrome, Edge, Brave, Vivaldi, Opera, Arc, and Firefox profiles.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TWiN's Bridge · The Wizard Nexus">
+  <meta property="og:description" content="Local-first browser bridge connecting Wizard Nexus and Roshi desktop MCPs to your existing browser profiles.">
+  <meta property="og:url" content="https://bridge.thewizardnexus.com/">
+  <meta property="og:image" content="https://bridge.thewizardnexus.com/assets/logo.png">
+  <link rel="canonical" href="https://bridge.thewizardnexus.com/">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "TWiN's Bridge",
+      "applicationCategory": "BrowserApplication",
+      "operatingSystem": "Windows, macOS, Linux",
+      "url": "https://bridge.thewizardnexus.com/",
+      "publisher": {
+        "@type": "Organization",
+        "name": "The Wizard Nexus",
+        "url": "https://thewizardnexus.com/"
+      }
+    }
+  </script>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-mark" src="assets/logo.png" alt="TWiN's Bridge emblem" width="44" height="44">
+        <span class="brand-copy"><b>TWiN's Bridge</b><small>The Wizard Nexus · Local Browser Bridge</small></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" aria-current="page">Overview</a>
+        <a href="setup.html">Setup</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="privacy.html">Privacy</a>
+        <a class="nav-cta" href="https://thewizardnexus.com/">The Wizard Nexus ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <section class="hero">
+      <div>
+        <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>bridge.thewizardnexus.com · Manifest V3 · Local-First</p>
+        <h1>One local bridge. <span>Simple and smooth.</span></h1>
+        <p class="lead">
+          TWiN's Bridge connects local Wizard Nexus and Roshi desktop tools directly into your existing
+          signed-in Chrome, Edge, Brave, Vivaldi, Opera, Arc, and Firefox profiles — with universal web access,
+          a hard Domain Blocklist, silent cookie refreshes, and transparent on-tab indicators.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="setup.html">Setup Guide</a>
+          <a class="btn" href="architecture.html">Architecture</a>
+          <a class="btn" href="privacy.html">Privacy Policy</a>
+        </div>
+      </div>
+      <div class="hero-emblem-frame">
+        <img src="assets/logo.png" alt="TWiN's Bridge crest" width="156" height="156">
+      </div>
+    </section>
+
+    <section class="signal-grid" aria-label="Core capabilities">
+      <article class="signal-cell">
+        <span class="signal-index">01 · NATIVE IPC</span>
+        <h3>Simple, Smooth Connection</h3>
+        <p>Pairs once over OS Native Messaging and local loopback tokens, staying smoothly connected across browser restarts and OS reboots.</p>
+      </article>
+      <article class="signal-cell">
+        <span class="signal-index">02 · USER CONTROL</span>
+        <h3>All Websites + Blocklist</h3>
+        <p>Works across all websites by default for every local TWiN/Roshi MCP, while any domain added to your Blocklist is strictly off-limits.</p>
+      </article>
+      <article class="signal-cell">
+        <span class="signal-index">03 · TRANSPARENCY</span>
+        <h3>Under Agent Control</h3>
+        <p>Displays a calm perimeter glow, corner status pill, favicon badge, and title tag whenever an assistant touches a live tab — restored cleanly on detach.</p>
+      </article>
+    </section>
+
+    <section class="card">
+      <p class="eyebrow">QUICK START</p>
+      <h2>Register the Local Native Host</h2>
+      <p>Roshi Server Manager registers <code>com.twin.roshi_bridge</code> automatically, or run the idempotent installer directly:</p>
+      <pre><code>python native_host/install_native_host.py --all-browsers</code></pre>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-brand">
+        <img src="assets/wizard-nexus-logo-96.png" alt="" width="24" height="24">
+        <span>THE WIZARD NEXUS (TWiN) · 100% LOCAL ON-DEVICE</span>
+      </span>
+      <span class="footer-links">
+        <a href="https://thewizardnexus.com/">thewizardnexus.com</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="https://github.com/TheWizardNexus/bridge">GitHub</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>
