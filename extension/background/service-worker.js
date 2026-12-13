@@ -556,13 +556,42 @@ async function dispatchBridgeCommand(action, params) {
       : [url.split("#")[0].split("?")[0].toLowerCase()];
     const activate = params.activate !== false;
     const navigateIfDifferent = Boolean(params.navigate_if_different);
+    const forceNew = Boolean(params.force_new);
+    const excludeSet = new Set(
+      (Array.isArray(params.exclude_tab_ids) ? params.exclude_tab_ids : [])
+        .map((x) => Number(x))
+        .filter((n) => Number.isInteger(n) && n > 0)
+    );
 
-    const allTabs = await ext.tabs.query({});
-    let targetTab = allTabs.find((t) => {
-      if (isUrlBlocked(t.url, blockedDomains).blocked) return false;
-      const tu = String(t.url || "").toLowerCase();
-      return matchPrefixes.some((mp) => mp && tu.startsWith(mp));
-    });
+    let targetTab = null;
+    if (!forceNew) {
+      const allTabs = await ext.tabs.query({});
+      const candidates = allTabs
+        .filter((t) => {
+          if (!t?.id || excludeSet.has(Number(t.id))) return false;
+          if (isUrlBlocked(t.url, blockedDomains).blocked) return false;
+          const tu = String(t.url || "").toLowerCase();
+          return matchPrefixes.some((mp) => mp && tu.startsWith(mp));
+        })
+        .sort((a, b) => {
+          const aComp = a.status === "complete" ? 1 : 0;
+          const bComp = b.status === "complete" ? 1 : 0;
+          if (bComp !== aComp) return bComp - aComp;
+          const aAct = a.active ? 1 : 0;
+          const bAct = b.active ? 1 : 0;
+          if (bAct !== aAct) return bAct - aAct;
+          return Number(b.id || 0) - Number(a.id || 0);
+        });
+
+      for (const cand of candidates) {
+        // Never reuse a tab wedged in "loading" or blocked by a beforeunload/modal dialog.
+        if (cand.status !== "complete") continue;
+        if (await isTabResponsive(cand.id, 2500)) {
+          targetTab = cand;
+          break;
+        }
+      }
+    }
     let openedNew = false;
 
     if (targetTab) {
@@ -847,6 +876,25 @@ function safeHostOf(url) {
     return new URL(url).hostname || url;
   } catch (_) {
     return String(url || "").slice(0, 60);
+  }
+}
+
+async function isTabResponsive(tabId, timeoutMs = 2500) {
+  try {
+    const tab = await ext.tabs.get(tabId).catch(() => null);
+    if (!tab || isInspectOrRestrictedUrl(tab.url)) return false;
+    const probe = ext.scripting
+      .executeScript({
+        target: { tabId },
+        world: "ISOLATED",
+        func: () => ({ ok: true, href: location.href, readyState: document.readyState }),
+      })
+      .then((res) => Boolean(res?.[0]?.result?.ok))
+      .catch(() => false);
+    const timer = new Promise((resolve) => setTimeout(() => resolve(false), Math.max(500, timeoutMs)));
+    return await Promise.race([probe, timer]);
+  } catch (_) {
+    return false;
   }
 }
 
