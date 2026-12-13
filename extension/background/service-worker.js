@@ -56,11 +56,33 @@ ext.alarms.onAlarm.addListener((alarm) => {
   }
 });
 
+if (ext.windows?.onCreated) {
+  ext.windows.onCreated.addListener(() => {
+    if (!nativePort && !nativeState.connecting) {
+      void ensureNativeConnection("window_created");
+    }
+  });
+}
+
+if (ext.tabs?.onCreated) {
+  ext.tabs.onCreated.addListener(() => {
+    if (!nativePort && !nativeState.connecting) {
+      void ensureNativeConnection("tab_created");
+    }
+  });
+}
+
 ext.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (!nativePort && !nativeState.connecting) {
+    void ensureNativeConnection("tab_updated");
+  }
   if (changeInfo.status === "complete") {
     void rehydrateControlledTab(tabId, tab);
   }
 });
+
+// Immediately reconnect whenever Chrome wakes the MV3 service worker from idle/closed state
+void ensureNativeConnection("sw_wake");
 
 ext.tabs.onRemoved.addListener((tabId) => {
   void handleTabRemoved(tabId);
