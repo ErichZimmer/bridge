@@ -39,17 +39,17 @@
       <article class="signal-cell">
         <span class="signal-index">LAYER 01</span>
         <h3>MV3 Service Worker</h3>
-        <p>Holds a persistent Native Messaging port (<code>com.twin.roshi_bridge</code>), enforces the user's Pause switch and Domain Blocklist before every call, and runs <code>cookies</code>, <code>tabs</code>, <code>scripting</code>, and on-demand <code>debugger</code> actions.</p>
+        <p>Holds a persistent Native Messaging port (<code>com.twin.roshi_bridge</code>), reconnects immediately on <code>windows.onCreated</code>, <code>tabs.onCreated</code>, <code>tabs.onUpdated</code>, and SW wake, enforces the Pause switch and Domain Blocklist, and runs <code>cookies</code>, <code>tabs</code>, <code>scripting</code>, and on-demand <code>debugger</code> actions.</p>
       </article>
       <article class="signal-cell">
         <span class="signal-index">LAYER 02</span>
         <h3>OS Native Messaging Host</h3>
-        <p><code>twin_bridge_host.py</code> translates Chrome's 4-byte length-prefixed stdin/stdout pipe into an authenticated loopback SSE/HTTP relay toward Roshi Server Manager.</p>
+        <p><code>twin_bridge_host.py</code> translates Chrome's 4-byte length-prefixed stdin/stdout pipe into an authenticated loopback SSE/HTTP relay toward Roshi Server Manager, tracking port changes and pinning command replies to their exact originating Server Manager instance.</p>
       </article>
       <article class="signal-cell">
         <span class="signal-index">LAYER 03</span>
         <h3>Multi-Profile Server Hub</h3>
-        <p><code>https://roshi.servers.local/</code> validates owner-only Bearer tokens, tracks independent <code>session_id</code>s per browser profile, wakes closed <code>--profile-directory</code> windows on demand, and routes commands cleanly.</p>
+        <p><code>https://roshi.servers.local/</code> validates owner-only Bearer tokens, discovers installed extensions across every Chrome profile, tracks live SSE stream readiness per <code>session_id</code>, wakes closed <code>--profile-directory</code> windows on demand, and routes commands cleanly.</p>
       </article>
     </section>
 
@@ -59,7 +59,7 @@
       <p>
         Standard reads and DOM queries execute through pre-bundled main-world helpers (<code>chrome.scripting</code>) with zero Chrome debugging banner.
         Only file uploads (<code>DOM.setFileInputFiles</code>) or trusted input events briefly attach <code>chrome.debugger</code>, releasing cleanly on finish.
-        If TWiN's Bridge is not installed, paused, or blocked on a domain, every wired MCP falls back gracefully to Live Chrome CDP / Playwright.
+        Whenever TWiN's Bridge is installed for the target profile, Roshi MCPs wait up to 20s for cold-wake and refuse to fall back to Chrome's interactive remote-debugging prompt while you are away; Live Chrome CDP / Playwright is used only when TWiN's Bridge is not installed on that profile (or explicitly forced via <code>ROSHI_ALLOW_CDP_FALLBACK=1</code>).
       </p>
     </section>
   </main>
