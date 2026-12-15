@@ -51,7 +51,7 @@
   <main id="main-content" class="container">
     <section class="hero">
       <div>
-        <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>bridge.thewizardnexus.com · Manifest V3 · Local-First</p>
+        <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>bridge.thewizardnexus.com · Manifest V3 · Live on Chrome Web Store</p>
         <h1>One local bridge. <span>Simple and smooth.</span></h1>
         <p class="lead">
           TWiN's Bridge connects local Wizard Nexus and Roshi desktop tools directly into your existing
@@ -59,7 +59,8 @@
           a hard Domain Blocklist, silent cookie refreshes, and transparent on-tab indicators.
         </p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="setup.html">Setup Guide</a>
+          <a class="btn btn-primary" href="https://chromewebstore.google.com/detail/twins-bridge/gmpmdmlkfahikkbffkclhcfnklmmgahe" target="_blank" rel="noopener">Install on Chrome Web Store ↗</a>
+          <a class="btn" href="setup.html">Setup Guide</a>
           <a class="btn" href="architecture.html">Architecture</a>
           <a class="btn" href="privacy.html">Privacy Policy</a>
         </div>
@@ -88,10 +89,33 @@
     </section>
 
     <section class="card">
-      <p class="eyebrow">QUICK START</p>
-      <h2>Register the Local Native Host</h2>
-      <p>Roshi Server Manager registers <code>com.twin.roshi_bridge</code> automatically, or run the idempotent installer directly:</p>
+      <p class="eyebrow">QUICK START · CHROME WEB STORE</p>
+      <h2>Install in One Click, Pair Once</h2>
+      <p>Install <a href="https://chromewebstore.google.com/detail/twins-bridge/gmpmdmlkfahikkbffkclhcfnklmmgahe" target="_blank" rel="noopener"><strong>TWiN's Bridge from the Chrome Web Store</strong></a> (ID <code>gmpmdmlkfahikkbffkclhcfnklmmgahe</code>). Roshi Server Manager registers <code>com.twin.roshi_bridge</code> automatically, or run the idempotent native host installer directly:</p>
       <pre><code>python native_host/install_native_host.py --all-browsers</code></pre>
+    </section>
+
+    <section class="card">
+      <p class="eyebrow">INSIDE THE EXTENSION</p>
+      <h2>Transparent Controls, Built for Real Profiles</h2>
+      <p>Everything runs strictly on your computer over OS-native IPC, never cloud relays or external telemetry.</p>
+      <div class="showcase-grid">
+        <article class="showcase-card">
+          <img class="showcase-shot" src="assets/screenshot-1-popup.png" alt="TWiN's Bridge toolbar popup showing connected status, profile selector, and 1-click Domain Blocklist">
+          <strong>Toolbar Popup &amp; Pause Switch</strong>
+          <span>Switch active profile bindings, toggle the 1-click site Blocklist, and pause all agent control globally.</span>
+        </article>
+        <article class="showcase-card">
+          <img class="showcase-shot" src="assets/screenshot-2-indicator.png" alt="Live browser tab with golden-cyan Under Agent Control frame and corner pill">
+          <strong>Under Agent Control Indicator</strong>
+          <span>Calm perimeter frame, top-right release pill, favicon badge, and title tag restored cleanly on detach.</span>
+        </article>
+        <article class="showcase-card">
+          <img class="showcase-shot" src="assets/screenshot-3-options.png" alt="TWiN's Bridge Control Center with profile mapping, Domain Blocklist, and live local audit log">
+          <strong>Control Center &amp; Audit Log</strong>
+          <span>Manage wildcard domain blocks (such as <code>*.example.com</code>), active tab leases, and live local activity.</span>
+        </article>
+      </div>
     </section>
   </main>
 

@@ -7,7 +7,7 @@
 <p align="center">
   <strong>Universal local Manifest V3 browser bridge for The Wizard Nexus (TWiN) &amp; Roshi ecosystem</strong><br>
   Simple, smooth local browser bridge · Universal web access + Domain Blocklist · Multi-profile &amp; multi-account ready · Cross-browser Chromium &amp; Firefox support<br>
-  <a href="https://bridge.thewizardnexus.com/">Website &amp; Docs</a> · <a href="https://bridge.thewizardnexus.com/privacy.html">Privacy Policy</a> · <a href="https://github.com/TheWizardNexus/bridge/issues">Issues</a>
+  <a href="https://chromewebstore.google.com/detail/twins-bridge/gmpmdmlkfahikkbffkclhcfnklmmgahe">Chrome Web Store</a> · <a href="https://bridge.thewizardnexus.com/">Website &amp; Docs</a> · <a href="https://bridge.thewizardnexus.com/privacy.html">Privacy Policy</a> · <a href="https://github.com/TheWizardNexus/bridge/issues">Issues</a>
 </p>
 
 ---
@@ -38,13 +38,11 @@ You can also target Chromium or Firefox specifically, or check status without ma
 python native_host/install_native_host.py --status
 ```
 
-### 2. Load the Extension (Unpacked Developer Mode or Store Package)
+### 2. Install the Extension (1-Click Chrome Web Store or Unpacked Developer Mode)
 
-- **Chrome / Edge / Brave / Vivaldi / Opera / Arc**:
-  1. Open `chrome://extensions` (or `edge://extensions` / `brave://extensions`).
-  2. Enable **Developer mode**.
-  3. Click **Load unpacked** and select `bridge/extension/`.
-  4. Click **TWiN's Bridge** on your toolbar; if not auto-paired yet, click **Pair with Server Manager** (registers your local unpacked extension ID via authenticated loopback).
+- **Chrome / Edge / Brave / Vivaldi / Opera / Arc (Recommended 1-Click Install)**:
+  1. Install **[TWiN's Bridge on the Chrome Web Store](https://chromewebstore.google.com/detail/twins-bridge/gmpmdmlkfahikkbffkclhcfnklmmgahe)** (Extension ID: `gmpmdmlkfahikkbffkclhcfnklmmgahe`).
+  2. *Optional Developer Mode (local unpacked source)*: Open `chrome://extensions` (`edge://extensions` / `brave://extensions`), enable **Developer mode**, click **Load unpacked**, select `bridge/extension/`, and click **Pair with Server Manager** in the toolbar popup.
 - **Firefox (Developer Preview)**:
   - Build the Firefox AMO zip with `python scripts/package_extension.py` and load via `about:debugging` → **This Firefox** → **Load Temporary Add-on**.
 
