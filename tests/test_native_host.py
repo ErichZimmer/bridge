@@ -80,3 +80,62 @@ def test_install_native_host_discovers_unpacked_origins_and_creates_auth(
     auth_data = json.loads(auth_file.read_text(encoding="utf-8"))
     assert auth_data["token"].startswith("twinb_")
     assert auth_data["port"] == 8790
+
+
+def test_status_timeout_retry_and_local_pairing_guard(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import inspect
+    from unittest import mock
+    from native_host import twin_bridge_client as tbc
+
+    sig = inspect.signature(tbc.get_twin_bridge_status)
+    assert float(sig.parameters["timeout"].default) >= 3.0
+
+    shared = tmp_path / "shared"
+    shared.mkdir(parents=True, exist_ok=True)
+    (shared / "twin_bridge_auth.json").write_text(
+        json.dumps({"port": 8790, "token": "t", "allowed_extension_ids": ["ext1"]}),
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("TWIN_ROSHI_HOME", str(tmp_path))
+    monkeypatch.delenv("ROSHI_ALLOW_CDP_FALLBACK", raising=False)
+
+    seen_timeouts: list[float] = []
+
+    class _FakeResp:
+        def __enter__(self) -> "_FakeResp":
+            return self
+
+        def __exit__(self, *_: object) -> None:
+            return None
+
+        def read(self) -> bytes:
+            return json.dumps({"server_manager_online": True, "sessions": []}).encode("utf-8")
+
+    class _FakeOpener:
+        def open(self, _req: object, timeout: float = 0.0) -> _FakeResp:
+            seen_timeouts.append(float(timeout))
+            if len(seen_timeouts) == 1:
+                raise TimeoutError("slow /status")
+            return _FakeResp()
+
+    with (
+        mock.patch.object(tbc, "_loopback_opener", return_value=_FakeOpener()),
+        mock.patch.object(tbc.time, "sleep"),
+    ):
+        st = tbc.get_twin_bridge_status(mcp_id="roshi-google-chat-mcp")
+    assert st["server_manager_online"] is True
+    assert len(seen_timeouts) == 2
+
+    with mock.patch.object(
+        tbc,
+        "get_twin_bridge_status",
+        return_value={"server_manager_online": False, "extension_installed": False, "sessions": []},
+    ):
+        with pytest.raises(tbc.TwinBridgeInstalledButUnavailableError):
+            tbc.ensure_twin_bridge_session(
+                "https://chat.google.com/u/0/",
+                mcp_id="roshi-google-chat-mcp",
+                raise_if_installed=True,
+            )
