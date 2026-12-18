@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "TWiN's Bridge",
   "short_name": "TWiN Bridge",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Smoothly connect your signed-in browser profiles to local TWiN & Roshi AI tools with simple controls and clear tab indicators.",
   "icons": {
     "16": "icons/icon-16.png",

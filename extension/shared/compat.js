@@ -59,6 +59,7 @@ export function getExtensionCapabilities() {
     nativeMessaging: Boolean(ext?.runtime?.connectNative),
     cookies: Boolean(ext?.cookies?.getAll),
     tabs: Boolean(ext?.tabs?.query),
+    windows: Boolean(ext?.windows?.getAll),
     scripting: Boolean(ext?.scripting?.executeScript),
     debugger: hasDebuggerApi,
     storage: Boolean(ext?.storage?.local),

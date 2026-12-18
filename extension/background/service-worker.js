@@ -533,8 +533,13 @@ async function dispatchBridgeCommand(action, params) {
     const allTabs = await ext.tabs.query({});
     const prefix = String(params.url_prefix || "").toLowerCase();
     const dom = String(params.domain || "").toLowerCase();
+    const windowIdFilter =
+      params.windowId !== undefined && params.windowId !== null && params.windowId !== ""
+        ? Number(params.windowId)
+        : null;
     const filtered = allTabs
       .filter((t) => {
+        if (windowIdFilter !== null && Number(t.windowId) !== windowIdFilter) return false;
         if (isUrlBlocked(t.url, blockedDomains).blocked) return false;
         const u = String(t.url || "").toLowerCase();
         if (prefix && !u.startsWith(prefix)) return false;
@@ -543,6 +548,239 @@ async function dispatchBridgeCommand(action, params) {
       })
       .map(serializeTab);
     return { tabs: filtered, count: filtered.length };
+  }
+
+  if (action === "windows.list") {
+    const includeTabs = params.include_tabs !== false;
+    const requestedTypes = Array.isArray(params.window_types) && params.window_types.length
+      ? params.window_types.map((wt) => String(wt))
+      : ["normal", "popup"];
+    const { controlledTabs } = await getSessionState();
+    const windows = await getProfileWindows(requestedTypes);
+    let totalVisibleTabs = 0;
+    let totalRawTabs = 0;
+    let totalBlockedTabs = 0;
+
+    const serializedWindows = windows
+      .map((win) => {
+        const rawTabs = Array.isArray(win?.tabs) ? win.tabs : [];
+        let blockedTabCount = 0;
+        const visibleTabs = [];
+        for (const t of rawTabs) {
+          if (isUrlBlocked(t?.url, blockedDomains).blocked) {
+            blockedTabCount += 1;
+            continue;
+          }
+          const ctrl = controlledTabs[String(t.id)] || null;
+          visibleTabs.push(
+            serializeTab(t, {
+              controlled: Boolean(ctrl),
+              controlledService: ctrl?.serviceName || ctrl?.mcpId || "",
+              controlledMode: ctrl?.mode || "",
+            })
+          );
+        }
+        totalRawTabs += rawTabs.length;
+        totalVisibleTabs += visibleTabs.length;
+        totalBlockedTabs += blockedTabCount;
+        const isZombieCandidate =
+          rawTabs.length === 1 &&
+          blockedTabCount === 0 &&
+          isZombieWindowTab(rawTabs[0]);
+        return {
+          id: win.id,
+          focused: Boolean(win.focused),
+          state: win.state || "normal",
+          type: win.type || "normal",
+          incognito: Boolean(win.incognito),
+          alwaysOnTop: Boolean(win.alwaysOnTop),
+          top: typeof win.top === "number" ? win.top : null,
+          left: typeof win.left === "number" ? win.left : null,
+          width: typeof win.width === "number" ? win.width : null,
+          height: typeof win.height === "number" ? win.height : null,
+          tabCount: rawTabs.length,
+          visibleTabCount: visibleTabs.length,
+          blockedTabCount,
+          isZombieCandidate,
+          tabs: includeTabs ? visibleTabs : undefined,
+        };
+      })
+      .sort((a, b) => {
+        if (b.focused !== a.focused) return Number(b.focused) - Number(a.focused);
+        return Number(a.id || 0) - Number(b.id || 0);
+      });
+
+    return {
+      windows: serializedWindows,
+      count: serializedWindows.length,
+      total_tabs: totalVisibleTabs,
+      total_raw_tabs: totalRawTabs,
+      blocked_tab_count: totalBlockedTabs,
+    };
+  }
+
+  if (action === "windows.close") {
+    const windowId = requireWindowId(params.windowId ?? params.window_id);
+    const dryRun = Boolean(params.dry_run);
+    const targetWin = await getWindowById(windowId);
+    if (!targetWin) {
+      return { closed: false, reason: "already_closed", windowId };
+    }
+    const winTabs = Array.isArray(targetWin.tabs) ? targetWin.tabs : [];
+    for (const t of winTabs) {
+      if (t?.url) {
+        await assertUrlAllowed(t.url, blockedDomains, mcpId, "windows.close");
+      }
+    }
+
+    const allProfileWindows = await getProfileWindows(["normal", "popup"]);
+    const otherProfileWindows = allProfileWindows.filter((w) => Number(w?.id) !== windowId);
+    const otherRealTabs = otherProfileWindows.flatMap((w) =>
+      (Array.isArray(w?.tabs) ? w.tabs : []).filter(isRealTab)
+    );
+    if (otherProfileWindows.length === 0 || (!params.allow_empty_last && otherRealTabs.length === 0 && !winTabs.some(isZombieWindowTab))) {
+      return {
+        closed: false,
+        last_window_protected: true,
+        windowId,
+        tabCount: winTabs.length,
+      };
+    }
+
+    if (dryRun) {
+      return {
+        dry_run: true,
+        would_close: true,
+        windowId,
+        tabCount: winTabs.length,
+        tab_ids: winTabs.map((t) => t.id).filter(Boolean),
+      };
+    }
+
+    const closedTabIds = [];
+    for (const t of winTabs) {
+      if (!t?.id) continue;
+      closedTabIds.push(t.id);
+      await disarmBeforeUnloadForClose(t.id);
+      await releaseTabControl(t.id);
+    }
+    await removeWindowSafely(windowId, winTabs);
+    await appendActivity({
+      mcpId,
+      action: "windows.close",
+      detail: `Closed window ${windowId} (${closedTabIds.length} tab${closedTabIds.length === 1 ? "" : "s"})`,
+    });
+    return {
+      closed: true,
+      windowId,
+      closed_tab_ids: closedTabIds,
+    };
+  }
+
+  if (action === "tabs.deduplicate") {
+    const windowIdFilter =
+      params.windowId !== undefined && params.windowId !== null && params.windowId !== ""
+        ? requireWindowId(params.windowId)
+        : null;
+    const prefix = String(params.url_prefix || "").toLowerCase();
+    const dom = String(params.domain || "").toLowerCase();
+    const stripHash = params.strip_hash !== false;
+    const stripQuery = Boolean(params.strip_query);
+    const preservePinned = params.preserve_pinned !== false;
+    const preserveActive = Boolean(params.preserve_active);
+    const preserveControlled = params.preserve_controlled !== false;
+    const dryRun = Boolean(params.dry_run);
+
+    const { controlledTabs } = await getSessionState();
+    const allProfileTabs = await getProfileTabs(["normal", "popup"]);
+    let remainingRealCount = allProfileTabs.filter(isRealTab).length;
+
+    const groups = new Map();
+    for (const t of allProfileTabs) {
+      if (!t?.id) continue;
+      if (windowIdFilter !== null && Number(t.windowId) !== windowIdFilter) continue;
+      if (isUrlBlocked(t.url, blockedDomains).blocked) continue;
+      const rawUrl = String(t.url || "");
+      const lowUrl = rawUrl.toLowerCase();
+      if (prefix && !lowUrl.startsWith(prefix)) continue;
+      if (dom && !lowUrl.includes(dom)) continue;
+      const canon = canonicalDedupeUrl(rawUrl, { stripHash, stripQuery });
+      if (!canon) continue;
+      if (!groups.has(canon)) groups.set(canon, []);
+      groups.get(canon).push(t);
+    }
+
+    const keptTabIds = [];
+    const closedTabIds = [];
+    const planned = [];
+    let skippedCount = 0;
+    let duplicateGroups = 0;
+
+    for (const [canonUrl, list] of groups.entries()) {
+      if (list.length < 2) continue;
+      duplicateGroups += 1;
+      const sorted = [...list].sort((a, b) => {
+        const scoreDiff = tabKeepScore(b, controlledTabs) - tabKeepScore(a, controlledTabs);
+        if (scoreDiff !== 0) return scoreDiff;
+        return Number(b.id || 0) - Number(a.id || 0);
+      });
+      const keeper = sorted[0];
+      keptTabIds.push(keeper.id);
+
+      for (const dup of sorted.slice(1)) {
+        if (preservePinned && dup.pinned) {
+          skippedCount += 1;
+          continue;
+        }
+        if (preserveActive && dup.active) {
+          skippedCount += 1;
+          continue;
+        }
+        if (preserveControlled && controlledTabs[String(dup.id)]) {
+          skippedCount += 1;
+          continue;
+        }
+        const dupIsReal = isRealTab(dup);
+        if (dupIsReal && remainingRealCount <= 1) {
+          skippedCount += 1;
+          continue;
+        }
+        planned.push({
+          tabId: dup.id,
+          windowId: dup.windowId,
+          keptTabId: keeper.id,
+          canonicalUrl: canonUrl,
+          url: dup.url || "",
+          title: dup.title || "",
+        });
+        if (!dryRun) {
+          await disarmBeforeUnloadForClose(dup.id);
+          await releaseTabControl(dup.id);
+          await ext.tabs.remove(dup.id);
+        }
+        if (dupIsReal) remainingRealCount -= 1;
+        closedTabIds.push(dup.id);
+      }
+    }
+
+    if (!dryRun && closedTabIds.length > 0) {
+      await appendActivity({
+        mcpId,
+        action: "tabs.deduplicate",
+        detail: `Closed ${closedTabIds.length} duplicate tab${closedTabIds.length === 1 ? "" : "s"} across ${duplicateGroups} group(s)`,
+      });
+    }
+
+    return {
+      dry_run: dryRun,
+      duplicate_groups: duplicateGroups,
+      closed_count: dryRun ? 0 : closedTabIds.length,
+      would_close_count: planned.length,
+      skipped_count: skippedCount,
+      closed_tab_ids: dryRun ? [] : closedTabIds,
+      kept_tab_ids: keptTabIds,
+      planned,
+    };
   }
 
   if (action === "tabs.ensure") {
@@ -554,7 +792,8 @@ async function dispatchBridgeCommand(action, params) {
     const matchPrefixes = Array.isArray(params.match_prefixes)
       ? params.match_prefixes.map((p) => String(p).toLowerCase())
       : [url.split("#")[0].split("?")[0].toLowerCase()];
-    const activate = params.activate !== false;
+    const activate = Boolean(params.activate);
+    const focusWindow = Boolean(params.focus_window);
     const navigateIfDifferent = Boolean(params.navigate_if_different);
     const forceNew = Boolean(params.force_new);
     const excludeSet = new Set(
@@ -595,10 +834,12 @@ async function dispatchBridgeCommand(action, params) {
     let openedNew = false;
 
     if (targetTab) {
-      if (activate) {
+      if (focusWindow) {
         try {
           await ext.windows.update(targetTab.windowId, { focused: true });
         } catch (_) {}
+      }
+      if (activate) {
         targetTab = await ext.tabs.update(targetTab.id, { active: true });
       }
       if (navigateIfDifferent && String(targetTab.url || "") !== url) {
@@ -609,7 +850,7 @@ async function dispatchBridgeCommand(action, params) {
     } else {
       const createOpts = { url, active: activate };
       if (params.new_window) {
-        const win = await ext.windows.create({ url, focused: activate });
+        const win = await ext.windows.create({ url, focused: focusWindow });
         targetTab = win?.tabs?.[0];
       } else {
         targetTab = await ext.tabs.create(createOpts);
@@ -651,7 +892,7 @@ async function dispatchBridgeCommand(action, params) {
   if (action === "tabs.activate") {
     const tabId = requireTabId(params.tabId);
     const tab = await assertTabAllowed(tabId, blockedDomains, mcpId, "tabs.activate");
-    if (tab?.windowId) {
+    if (Boolean(params.focus_window) && tab?.windowId) {
       try {
         await ext.windows.update(tab.windowId, { focused: true });
       } catch (_) {}
@@ -663,19 +904,22 @@ async function dispatchBridgeCommand(action, params) {
   if (action === "tabs.close") {
     const tabId = requireTabId(params.tabId);
     await assertTabAllowed(tabId, blockedDomains, mcpId, "tabs.close");
+    await disarmBeforeUnloadForClose(tabId);
     await releaseTabControl(tabId);
     const tab = await ext.tabs.get(tabId).catch(() => null);
     if (!tab) return { closed: false, reason: "already_closed" };
 
-    // Never close the user's last remaining tab (which would exit their real browser!)
-    const allTabs = await ext.tabs.query({ windowId: tab.windowId });
-    const otherRealTabs = allTabs.filter((t) => t.id !== tabId && t.url !== "about:blank");
+    // Never close the user's last remaining real tab across the entire browser profile,
+    // while allowing single-tab secondary/popup windows to close cleanly without leaving
+    // behind zombie roshi.servers.local windows.
+    const allProfileTabs = await getProfileTabs(["normal", "popup"]);
+    const otherRealTabs = allProfileTabs.filter((t) => t.id !== tabId && isRealTab(t));
     if (otherRealTabs.length > 0) {
       await ext.tabs.remove(tabId);
-      return { closed: true };
+      return { closed: true, tabId, windowId: tab.windowId };
     }
     await ext.tabs.update(tabId, { url: `${nativeState.serverManagerUrl || SERVER_MANAGER_ORIGIN}/` });
-    return { closed: false, navigated_safe: true };
+    return { closed: false, navigated_safe: true, tabId, windowId: tab.windowId };
   }
 
   if (action === "indicator.set") {
@@ -859,7 +1103,138 @@ function requireTabId(val) {
   return id;
 }
 
-function serializeTab(tab) {
+function requireWindowId(val) {
+  const id = Number(val);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new Error(`Valid numeric windowId required (got ${val}).`);
+  }
+  return id;
+}
+
+function isRealTab(tab) {
+  return Boolean(tab?.id) && String(tab.url || "") !== "about:blank";
+}
+
+function isZombieWindowTab(tab) {
+  const u = String(tab?.url || "").trim().toLowerCase();
+  if (!u || u === "about:blank") return true;
+  if (
+    u === "chrome://newtab/" ||
+    u === "chrome://new-tab-page/" ||
+    u === "edge://newtab/" ||
+    u === "about:newtab"
+  ) {
+    return true;
+  }
+  try {
+    const parsed = new URL(u);
+    const host = (parsed.hostname || "").toLowerCase();
+    const safeOrigin = String(nativeState.serverManagerUrl || SERVER_MANAGER_ORIGIN || "")
+      .trim()
+      .toLowerCase();
+    let safeHost = "";
+    try {
+      safeHost = (new URL(safeOrigin).hostname || "").toLowerCase();
+    } catch (_) {}
+    if (
+      host === "roshi.servers.local" ||
+      host === "roshi.servers.localhost" ||
+      (safeHost && host === safeHost)
+    ) {
+      const path = parsed.pathname || "/";
+      return (path === "/" || path === "") && !parsed.search;
+    }
+  } catch (_) {}
+  return false;
+}
+
+function canonicalDedupeUrl(rawUrl, { stripHash = true, stripQuery = false } = {}) {
+  const text = String(rawUrl || "").trim();
+  if (!text) return "";
+  try {
+    const parsed = new URL(text);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return "";
+    }
+    parsed.hostname = parsed.hostname.toLowerCase();
+    if (stripHash) parsed.hash = "";
+    if (stripQuery) parsed.search = "";
+    if ((parsed.protocol === "https:" && parsed.port === "443") || (parsed.protocol === "http:" && parsed.port === "80")) {
+      parsed.port = "";
+    }
+    return parsed.toString();
+  } catch (_) {
+    return "";
+  }
+}
+
+function tabKeepScore(tab, controlledTabs = {}) {
+  let score = 0;
+  if (tab?.pinned) score += 1000;
+  if (controlledTabs && controlledTabs[String(tab?.id)]) score += 500;
+  if (tab?.active) score += 200;
+  if (tab?.status === "complete") score += 50;
+  return score;
+}
+
+async function getProfileWindows(windowTypes = ["normal", "popup"]) {
+  const validTypes = (Array.isArray(windowTypes) ? windowTypes : ["normal", "popup"]).filter(Boolean);
+  if (ext.windows?.getAll) {
+    try {
+      return await ext.windows.getAll({
+        populate: true,
+        ...(validTypes.length ? { windowTypes: validTypes } : {}),
+      });
+    } catch (_) {
+      const wins = await ext.windows.getAll({ populate: true }).catch(() => []);
+      if (!validTypes.length) return wins;
+      return wins.filter((w) => !w.type || validTypes.includes(w.type));
+    }
+  }
+  const allTabs = await ext.tabs.query({});
+  const byWin = new Map();
+  for (const t of allTabs) {
+    const wid = t.windowId ?? 1;
+    if (!byWin.has(wid)) {
+      byWin.set(wid, { id: wid, focused: false, state: "normal", type: "normal", tabs: [] });
+    }
+    byWin.get(wid).tabs.push(t);
+  }
+  return Array.from(byWin.values());
+}
+
+async function getProfileTabs(windowTypes = ["normal", "popup"]) {
+  const windows = await getProfileWindows(windowTypes);
+  const out = [];
+  for (const w of windows) {
+    for (const t of Array.isArray(w?.tabs) ? w.tabs : []) {
+      out.push(t);
+    }
+  }
+  return out;
+}
+
+async function getWindowById(windowId) {
+  if (ext.windows?.get) {
+    const win = await ext.windows.get(windowId, { populate: true }).catch(() => null);
+    if (win) return win;
+  }
+  const wins = await getProfileWindows(["normal", "popup", "app", "panel", "devtools"]);
+  return wins.find((w) => Number(w?.id) === Number(windowId)) || null;
+}
+
+async function removeWindowSafely(windowId, fallbackTabs = []) {
+  if (ext.windows?.remove) {
+    await ext.windows.remove(windowId);
+    return;
+  }
+  const ids = (Array.isArray(fallbackTabs) ? fallbackTabs : []).map((t) => t?.id).filter(Boolean);
+  if (ids.length) {
+    await ext.tabs.remove(ids);
+  }
+}
+
+function serializeTab(tab, extra = null) {
   if (!tab) return null;
   return {
     id: tab.id,
@@ -867,7 +1242,11 @@ function serializeTab(tab) {
     url: tab.url || "",
     title: tab.title || "",
     active: Boolean(tab.active),
+    pinned: Boolean(tab.pinned),
+    index: Number.isInteger(tab.index) ? tab.index : 0,
+    incognito: Boolean(tab.incognito),
     status: tab.status || "",
+    ...(extra && typeof extra === "object" ? extra : {}),
   };
 }
 
@@ -1001,6 +1380,58 @@ async function rehydrateControlledTab(tabId, tab) {
     entry.updatedAt = Date.now();
     await setControlledTab(tabId, entry);
   } catch (_) {}
+}
+
+async function disarmBeforeUnloadForClose(tabId, timeoutMs = 1200) {
+  const tab = await ext.tabs.get(tabId).catch(() => null);
+  if (!tab || isInspectOrRestrictedUrl(tab.url)) return;
+  const raceTimeout = (promise) =>
+    Promise.race([
+      Promise.resolve(promise).catch(() => {}),
+      new Promise((resolve) => setTimeout(resolve, Math.max(200, timeoutMs))),
+    ]);
+
+  await raceTimeout(
+    ext.scripting.executeScript({
+      target: { tabId },
+      world: "MAIN",
+      func: () => {
+        try {
+          window.onbeforeunload = null;
+          Object.defineProperty(window, "onbeforeunload", {
+            configurable: true,
+            get() {
+              return null;
+            },
+            set() {},
+          });
+        } catch (_) {}
+      },
+    })
+  );
+
+  if (!hasDebuggerApi) return;
+  const { debuggerTabs } = await getSessionState();
+  if (!debuggerTabs[String(tabId)]) return;
+  await raceTimeout(
+    ext.debugger.sendCommand({ tabId }, "Runtime.evaluate", {
+      expression: `(() => {
+        try {
+          if (typeof getEventListeners === 'function') {
+            for (const target of [window, document]) {
+              const map = getEventListeners(target) || {};
+              for (const l of (map.beforeunload || [])) {
+                try { target.removeEventListener('beforeunload', l.listener, l.useCapture); } catch (_) {}
+              }
+            }
+          }
+        } catch (_) {}
+        return true;
+      })()`,
+      includeCommandLineAPI: true,
+      returnByValue: true,
+    })
+  );
 }
 
 async function releaseTabControl(tabId, { keepDebugger = false } = {}) {

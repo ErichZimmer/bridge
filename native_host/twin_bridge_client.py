@@ -553,12 +553,74 @@ class TwinBridgeClient:
         except Exception:
             return False
 
+    def list_windows(
+        self,
+        *,
+        include_tabs: bool = True,
+        window_types: list[str] | None = None,
+        timeout: float = 12.0,
+    ) -> dict[str, Any]:
+        """List browser windows and tabs across the paired profile (blocklist-filtered)."""
+        payload: dict[str, Any] = {"include_tabs": bool(include_tabs)}
+        if window_types:
+            payload["window_types"] = [str(wt) for wt in window_types if str(wt).strip()]
+        res = self.dispatch("windows.list", payload, timeout=timeout)
+        return dict(res or {})
+
+    def close_window(
+        self,
+        window_id: int,
+        *,
+        dry_run: bool = False,
+        timeout: float = 15.0,
+    ) -> dict[str, Any]:
+        """Close a browser window cleanly while preserving the profile's last remaining window."""
+        res = self.dispatch(
+            "windows.close",
+            {"windowId": int(window_id), "dry_run": bool(dry_run)},
+            timeout=timeout,
+        )
+        return dict(res or {})
+
+    def deduplicate_tabs(
+        self,
+        *,
+        window_id: int | None = None,
+        url_prefix: str = "",
+        domain: str = "",
+        strip_hash: bool = True,
+        strip_query: bool = False,
+        preserve_pinned: bool = True,
+        preserve_active: bool = False,
+        preserve_controlled: bool = True,
+        dry_run: bool = False,
+        timeout: float = 20.0,
+    ) -> dict[str, Any]:
+        """Deduplicate matching open tabs within the paired browser profile."""
+        payload: dict[str, Any] = {
+            "strip_hash": bool(strip_hash),
+            "strip_query": bool(strip_query),
+            "preserve_pinned": bool(preserve_pinned),
+            "preserve_active": bool(preserve_active),
+            "preserve_controlled": bool(preserve_controlled),
+            "dry_run": bool(dry_run),
+        }
+        if window_id is not None:
+            payload["windowId"] = int(window_id)
+        if url_prefix:
+            payload["url_prefix"] = str(url_prefix)
+        if domain:
+            payload["domain"] = str(domain)
+        res = self.dispatch("tabs.deduplicate", payload, timeout=timeout)
+        return dict(res or {})
+
     def ensure_tab(
         self,
         url: str,
         *,
         match_prefixes: list[str] | None = None,
         activate: bool = True,
+        focus_window: bool = False,
         navigate_if_different: bool = False,
         indicator: dict[str, Any] | None = None,
         exclude_tab_ids: list[int] | set[int] | None = None,
@@ -569,6 +631,7 @@ class TwinBridgeClient:
             "url": url,
             "match_prefixes": ["__never_reuse__"] if force_new else match_prefixes,
             "activate": activate,
+            "focus_window": bool(focus_window),
             "navigate_if_different": navigate_if_different,
             "indicator": indicator,
             "timeout_ms": int(timeout * 1000),
@@ -591,6 +654,7 @@ class TwinBridgeClient:
         *,
         match_prefixes: list[str] | None = None,
         activate: bool = True,
+        focus_window: bool = False,
         service_name: str = "TWiN's Bridge",
         status_text: str = "Agent Active",
         exclude_tab_ids: list[int] | set[int] | None = None,
@@ -640,7 +704,11 @@ class TwinBridgeClient:
                 if self.is_tab_responsive(tid, timeout=probe_timeout):
                     if activate:
                         try:
-                            self.dispatch("tabs.activate", {"tabId": tid}, timeout=6.0)
+                            self.dispatch(
+                                "tabs.activate",
+                                {"tabId": tid, "focus_window": bool(focus_window)},
+                                timeout=6.0,
+                            )
                         except Exception:
                             pass
                     try:
@@ -664,6 +732,7 @@ class TwinBridgeClient:
             target_url,
             match_prefixes=match_prefixes,
             activate=activate,
+            focus_window=focus_window,
             indicator=indicator,
             exclude_tab_ids=excluded or None,
             force_new=force_new,

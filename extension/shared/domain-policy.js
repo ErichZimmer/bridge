@@ -66,6 +66,15 @@ export const KNOWN_ROSHI_MCPS = {
     themeColor: "#0b2545",
     domains: ["secure.chase.com", "chase.com"],
   },
+  "roshi-linkedin-mcp": {
+    id: "roshi-linkedin-mcp",
+    label: "Roshi LinkedIn",
+    shortLabel: "LinkedIn",
+    accent: "#d4a853",
+    secondary: "#38bdf8",
+    themeColor: "#0b2545",
+    domains: ["www.linkedin.com", "linkedin.com", "licdn.com"],
+  },
   "roshi-server-manager-mcp": {
     id: "roshi-server-manager-mcp",
     label: "Roshi Server Manager",
