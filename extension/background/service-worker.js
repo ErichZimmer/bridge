@@ -263,6 +263,22 @@ async function handleLifecycleStartup(reason) {
   await refreshActionBadge();
 }
 
+function serializeControlledTabsForWire(controlledTabs) {
+  return Object.values(controlledTabs || {})
+    .filter((t) => t && typeof t === "object")
+    .map((t) => ({
+      tabId: t.tabId,
+      mcpId: t.mcpId || "",
+      serviceName: t.serviceName || "",
+      statusText: t.statusText || "",
+      mode: t.mode || "active",
+      url: t.url || "",
+      title: t.title || "",
+      openedByBridge: Boolean(t.openedByBridge),
+      updatedAt: t.updatedAt || 0,
+    }));
+}
+
 async function buildHelloPayload() {
   const cfg = await getLocalConfig();
   const { controlledTabs } = await getSessionState();
@@ -280,7 +296,7 @@ async function buildHelloPayload() {
     paused: Boolean(cfg.paused),
     blocked_domains_count: (cfg.blockedDomains || []).length,
     capabilities: getExtensionCapabilities(),
-    controlled_tabs: Object.values(controlledTabs),
+    controlled_tabs: serializeControlledTabsForWire(controlledTabs),
   };
 }
 
@@ -308,7 +324,7 @@ async function pushStateUpdate() {
     profile_email: cfg.profileEmail || "",
     paused: Boolean(cfg.paused),
     blocked_domains_count: (cfg.blockedDomains || []).length,
-    controlled_tabs: Object.values(controlledTabs),
+    controlled_tabs: serializeControlledTabsForWire(controlledTabs),
   });
 }
 
@@ -438,7 +454,7 @@ async function dispatchBridgeCommand(action, params) {
       paused: Boolean(cfg.paused),
       blocked_domains: cfg.blockedDomains || [],
       capabilities: getExtensionCapabilities(),
-      controlled_tabs: Object.values(controlledTabs),
+      controlled_tabs: serializeControlledTabsForWire(controlledTabs),
       debugger_tab_ids: Object.keys(debuggerTabs).map((k) => Number(k)),
       granted_origins: perms?.origins || [],
     };
@@ -1340,6 +1356,11 @@ async function applyTabIndicator(tabId, cfg) {
     return { ok: false, error: String(err?.message || err) };
   }
 
+  const storedIndicatorConfig = {
+    ...indicatorPayload,
+    logoDataUri: cfg.faviconDataUri ? logoDataUri : "",
+  };
+
   await setControlledTab(tabId, {
     tabId,
     url: tab.url || "",
@@ -1350,7 +1371,7 @@ async function applyTabIndicator(tabId, cfg) {
     mode,
     openedByBridge: Boolean(cfg.opened_by_bridge),
     updatedAt: Date.now(),
-    indicatorConfig: indicatorPayload,
+    indicatorConfig: storedIndicatorConfig,
   });
   void pushStateUpdate();
   return { ok: true, tabId, mode };
@@ -1369,11 +1390,15 @@ async function rehydrateControlledTab(tabId, tab) {
   }
 
   try {
+    const hydratedIndicator = {
+      ...entry.indicatorConfig,
+      logoDataUri: entry.indicatorConfig.logoDataUri || (await getLogoDataUri()),
+    };
     await ext.scripting.executeScript({
       target: { tabId },
       world: "ISOLATED",
       func: injectAgentIndicator,
-      args: [entry.indicatorConfig],
+      args: [hydratedIndicator],
     });
     entry.url = tab?.url || entry.url;
     entry.title = tab?.title || entry.title;

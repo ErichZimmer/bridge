@@ -317,6 +317,33 @@ assert.equal(closeLastRealTab.result.closed, false);
 assert.equal(closeLastRealTab.result.navigated_safe, true);
 assert.ok(updatedTabs.some((u) => u.tabId === 101 && u.url === "https://roshi.servers.local/"));
 
+// Regression: controlled_tabs wire payloads (ping/status) must never carry bulky indicatorConfig/logoDataUri
+await globalThis.chrome.storage.session.set({
+  controlledTabs: {
+    "101": {
+      tabId: 101,
+      mcpId: "roshi-google-chat-mcp",
+      serviceName: "Google Chat",
+      statusText: "Connected",
+      mode: "watching",
+      url: "https://chat.google.com/",
+      title: "Chat",
+      openedByBridge: true,
+      updatedAt: 123456,
+      indicatorConfig: {
+        serviceName: "Google Chat",
+        logoDataUri: "data:image/png;base64," + "A".repeat(600000),
+      },
+    },
+  },
+});
+const pingCompact = await callCommand("ping", {});
+assert.equal(pingCompact.ok, true);
+assert.equal(pingCompact.result.controlled_tabs.length, 1);
+assert.equal("indicatorConfig" in pingCompact.result.controlled_tabs[0], false);
+assert.equal("logoDataUri" in pingCompact.result.controlled_tabs[0], false);
+assert.ok(JSON.stringify(pingCompact.result).length < 10000);
+
 console.log("ALL_SERVICE_WORKER_HYGIENE_ASSERTIONS_PASSED");
 """
 
